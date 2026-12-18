@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Resumen, explicación y dashboard de práctica de la semana 2 de Análisis de Datos en Riwi.">
+  <title>Semana 2 | Análisis de Datos</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="week-page">
+  <header class="week-header">
+    <nav class="week-nav" aria-label="Navegación entre semanas">
+      <a href="../semana-1/index.html">← Semana anterior</a>
+      <a href="../semana-3/index.html">Semana siguiente →</a>
+    </nav>
+    <p class="week-label">Looker Studio</p>
+    <h1>Semana 2</h1>
+    <p>Dashboard de asistencia</p>
+  </header>
+
+  <main class="week-content">
+    <section class="week-summary">
+      <h2>Resumen: ¿qué aprendimos?</h2>
+      <p>Un dashboard conecta las preguntas de coordinación con indicadores que se pueden leer rápido. Las dimensiones describen y agrupan los datos; las métricas cuentan, suman o promedian. Los campos calculados traducen estados de asistencia a porcentajes que se pueden comparar.</p>
+      <ul>
+        <li>Conectar Google Sheets y revisar que fechas y números tengan el tipo correcto.</li>
+        <li>Crear los campos calculados <code>Asistio</code> y <code>Puntual</code>.</li>
+        <li>Elegir tarjetas para KPIs, series temporales para tendencias, barras para comparar y tablas para el detalle.</li>
+        <li>Usar filtros y filtros cruzados para explorar el informe.</li>
+        <li>Diseñar títulos claros, buen contraste y acceso de lectura para el TL.</li>
+      </ul>
+    </section>
+
+    <section class="week-work">
+      <h2>Trabajo realizado</h2>
+      <div class="work-card">
+        <h3>Dashboard Riwi Asistencia</h3>
+        <p>Se preparó una vista previa interactiva usando los mismos datos ficticios de la semana 1. El informe se organiza en dos páginas y muestra cómo pasar de un resumen general al seguimiento individual.</p>
+        <ul>
+          <li><strong>Página 1:</strong> cuatro KPIs, tendencia semanal, comparación por clan y día, detalle por coder, hallazgo y recomendación.</li>
+          <li><strong>Página 2:</strong> coders con tres o más ausencias y estado de seguimiento con texto e indicador visual.</li>
+          <li><strong>Filtros:</strong> fechas, clan, jornada y ruta. Los gráficos de clan y día también filtran el detalle.</li>
+          <li><strong>Gráfico adicional:</strong> comparación de asistencia por día de la semana.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="week-deliverable" id="entregable">
+      <h2>Entregable de la semana</h2>
+      <div class="deliverable-card">
+        <div>
+          <p class="deliverable-kicker">Vista previa interactiva</p>
+          <h3>Dashboard Riwi Asistencia</h3>
+          <p>Explora los filtros, cambia entre las dos páginas y selecciona barras para cruzar los datos.</p>
+          <div class="deliverable-actions">
+            <a class="download-button" href="../outputs/semana-2/Riwi_Asistencia_dashboard.html">Abrir dashboard</a>
+            <a class="download-secondary" href="https://docs.google.com/spreadsheets/d/1xof5OCoyUd6QfsNtV4RoQ4yPi7eDKE7P6ZjcZyqKxTA/edit?usp=sharing" target="_blank" rel="noreferrer">Abrir fuente en Google Sheets</a>
+          </div>
+        </div>
+        <div class="deliverable-count" aria-label="Dos páginas de dashboard">
+          <strong>2</strong>
+          <span>páginas</span>
+        </div>
+      </div>
+      <p class="form-note"><strong>Entrega formal:</strong> la sesión pide compartir el enlace del informe en Looker Studio con permiso de lectura para el TL. Esta vista previa permite revisar el diseño y la interacción; cuando tengas el enlace de Looker Studio, se puede conectar aquí como entrega principal.</p>
+      <p class="form-note"><strong>Para la semana 3:</strong> exporta desde la base actualizada las hojas Coders, Sesiones y Asistencias como CSV. Así llevarás los cambios hechos en Google Sheets al proyecto de Excel.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">© 2026 Yerson Franco <span>·</span> Datos ficticios con fines de aprendizaje</footer>
+</body>
+</html>
