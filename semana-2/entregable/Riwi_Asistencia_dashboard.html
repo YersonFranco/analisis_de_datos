@@ -37,10 +37,10 @@
       <button class="reset" id="resetFilters" type="button">Limpiar filtros</button>
     </section>
     <section class="kpis" aria-label="Indicadores clave">
-      <article class="kpi"><div class="kpi-label">% asistencia</div><div class="kpi-value" id="kpiAttendance">—</div><div class="kpi-foot">Presente o Tarde sobre registros</div></article>
-      <article class="kpi"><div class="kpi-label">% puntualidad</div><div class="kpi-value" id="kpiPunctual">—</div><div class="kpi-foot">Presente sobre registros</div></article>
-      <article class="kpi"><div class="kpi-label">Retraso promedio</div><div class="kpi-value" id="kpiLate">—</div><div class="kpi-foot">Minutos por llegada tarde</div></article>
-      <article class="kpi"><div class="kpi-label">Ausencias</div><div class="kpi-value" id="kpiAbsences">—</div><div class="kpi-foot">Registros con estado Ausente</div></article>
+      <article class="kpi"><div class="kpi-label">% asistencia</div><div class="kpi-value" id="kpiAttendance">—</div><div class="kpi-foot">Presente o Tarde sobre registros</div><div class="kpi-foot" id="compareAttendance"></div></article>
+      <article class="kpi"><div class="kpi-label">% puntualidad</div><div class="kpi-value" id="kpiPunctual">—</div><div class="kpi-foot">Presente sobre registros</div><div class="kpi-foot" id="comparePunctual"></div></article>
+      <article class="kpi"><div class="kpi-label">Retraso promedio</div><div class="kpi-value" id="kpiLate">—</div><div class="kpi-foot">Minutos por llegada tarde</div><div class="kpi-foot" id="compareLate"></div></article>
+      <article class="kpi"><div class="kpi-label">Ausencias</div><div class="kpi-value" id="kpiAbsences">—</div><div class="kpi-foot">Registros con estado Ausente</div><div class="kpi-foot" id="compareAbsences"></div></article>
     </section>
     <section class="overview" id="overview">
       <div class="grid">
@@ -52,6 +52,7 @@
       </div>
     </section>
     <section class="follow-page" id="followPage">
+      <article class="panel" style="margin-top:16px"><h2>¿En qué clan se concentran más llegadas tarde?</h2><p class="sub">Pregunta propia de la semana 1. Selecciona un clan para filtrar el informe.</p><div class="bar-list" id="lateClanChart"></div></article>
       <div class="follow-top"><h2>Coders con tres o más ausencias</h2><span class="badge" id="followCount">0 coders</span></div>
       <article class="panel"><p class="sub">Usa los filtros superiores para acotar el periodo, clan, jornada o ruta. El estado combina palabra e icono.</p><div class="table-wrap"><table><thead><tr><th>Coder</th><th>Clan</th><th>Jornada</th><th>Ruta</th><th class="num">Ausencias</th><th class="num">% asistencia</th><th>Seguimiento</th></tr></thead><tbody id="followRows"></tbody></table></div><div class="empty" id="noFollow" hidden>No hay coders con tres o más ausencias en los filtros seleccionados.</div></article>
     </section>
@@ -71,9 +72,37 @@
     function percent(x){return `${(x*100).toFixed(1)}%`}
     function render(){const rows=subset();const total=rows.length,att=rows.reduce((a,r)=>a+r.attended,0),pres=rows.filter(r=>r.status==='Presente').length,lateRows=rows.filter(r=>r.status==='Tarde'),abs=rows.filter(r=>r.status==='Ausente').length,lateAvg=lateRows.length?lateRows.reduce((a,r)=>a+r.late,0)/lateRows.length:0;
       el('kpiAttendance').textContent=total?percent(att/total):'—';el('kpiPunctual').textContent=total?percent(pres/total):'—';el('kpiLate').textContent=lateRows.length?`${lateAvg.toFixed(1)} min`:'0 min';el('kpiAbsences').textContent=String(abs);
-      drawTrend(rows);drawBars(rows,'clan');drawBars(rows,'day');drawInsight(rows);
+      drawTrend(rows);drawBars(rows,'clan');drawBars(rows,'day');drawInsight(rows);drawLateClan(rows);drawComparisons(rows);
       const coders=aggregateCoders(rows);el('coderRows').innerHTML=coders.map(c=>`<tr><td>${c.name}</td><td>${c.clan}</td><td>${c.jornada}</td><td>${c.ruta}</td><td class="num">${c.total?percent(c.attended/c.total):'—'}</td><td class="num heat" style="background:${heat(c.absences)}">${c.absences}</td><td class="num">${c.late}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No hay registros para estos filtros.</td></tr>';
       const following=coders.filter(c=>c.absences>=3);el('followCount').textContent=`${following.length} coder${following.length===1?'':'s'}`;el('noFollow').hidden=following.length>0;el('followRows').innerHTML=following.map(c=>`<tr><td>${c.name}</td><td>${c.clan}</td><td>${c.jornada}</td><td>${c.ruta}</td><td class="num">${c.absences}</td><td class="num">${c.total?percent(c.attended/c.total):'—'}</td><td><span class="risk-tag risk-high">● Requiere seguimiento</span></td></tr>`).join('');
+    }
+    function drawComparisons(rows){
+      const ids=['compareAttendance','comparePunctual','compareLate','compareAbsences'];
+      const from=Date.parse(filters.from.value+'T00:00:00Z'),to=Date.parse(filters.to.value+'T00:00:00Z');
+      const duration=to-from+86400000;
+      const prior=Number.isFinite(duration)&&duration>0?records.filter(r=>{
+        const d=Date.parse(iso(r.date)+'T00:00:00Z');
+        return d>=from-duration&&d<from&&(!filters.clan.value||r.clan===filters.clan.value)&&(!filters.jornada.value||r.jornada===filters.jornada.value)&&(!filters.ruta.value||r.ruta===filters.ruta.value)&&(!selectedDay||r.date.toLocaleDateString('es-CO',{weekday:'long',timeZone:'UTC'})===selectedDay)&&(!selectedClan||r.clan===selectedClan);
+      }):[];
+      if(!prior.length||!rows.length){ids.forEach(id=>el(id).textContent='Sin datos comparables del periodo anterior');return}
+      function metrics(rs){
+        const tardy=rs.filter(r=>r.status==='Tarde');
+        return [100*rs.filter(r=>r.status==='Presente'||r.status==='Tarde').length/rs.length,100*rs.filter(r=>r.status==='Presente').length/rs.length,tardy.length?tardy.reduce((s,r)=>s+r.late,0)/tardy.length:null,rs.filter(r=>r.status==='Ausente').length];
+      }
+      const current=metrics(rows),previous=metrics(prior),units=[' pp',' pp',' min',''];
+      ids.forEach((id,i)=>{
+        if(current[i]===null||previous[i]===null){el(id).textContent='Sin retrasos comparables';return}
+        const delta=current[i]-previous[i];
+        el(id).textContent=(delta>0?'+':'')+delta.toFixed(i===3?0:1)+units[i]+' vs. periodo anterior';
+      });
+    }
+    function drawLateClan(rows){
+      const counts=new Map();
+      rows.filter(r=>r.status==='Tarde').forEach(r=>counts.set(r.clan,(counts.get(r.clan)||0)+1));
+      const entries=[...counts].sort((a,b)=>b[1]-a[1]);
+      const target=el('lateClanChart');
+      target.innerHTML=entries.map(([clan,n])=>`<div class="bar-row"><button type="button" class="bar-label" data-clan="${clan}">${clan}</button><div class="bar-track" role="img" aria-label="${clan}: ${n} llegadas tarde"><div class="bar-fill" style="width:${100*n/entries[0][1]}%"></div></div><span class="bar-value">${n}</span></div>`).join('')||'<p class="empty">No hay llegadas tarde para estos filtros.</p>';
+      target.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{filters.clan.value=filters.clan.value===b.dataset.clan?'':b.dataset.clan;selectedDay='';selectedClan='';render()}));
     }
     function aggregateCoders(rows){return coderInfo.map(c=>{const rr=rows.filter(r=>r.id===c.id);return {...c,total:rr.length,attended:rr.reduce((s,r)=>s+r.attended,0),absences:rr.filter(r=>r.status==='Ausente').length,late:rr.reduce((s,r)=>s+r.late,0)}}).filter(c=>c.total).sort((a,b)=>b.absences-a.absences||b.late-a.late||a.name.localeCompare(b.name,'es'))}
     function heat(n){if(n>=3)return'#f8dddd';if(n===2)return'#fff0cf';if(n===1)return'#f5f7fa';return'#fff'}
